@@ -4,13 +4,15 @@ A tiny fullscreen night clock for the HTC Explorer A310e (Android 2.3.5, API 10)
 
 - Big `HH:MM` (follows the system 12/24-hour setting) with date underneath
 - Warm orange on black, low brightness by default
-- Shows over the lock screen (`FLAG_SHOW_WHEN_LOCKED`)
+- Shows over the lock screen (`FLAG_SHOW_WHEN_LOCKED`) — no need to disable
+  the HTC lock screen; it stays active as a fallback when the clock is exited
 - Keeps the screen on (`FLAG_KEEP_SCREEN_ON`)
-- Tap the clock for brightness `−` / `+` controls (auto-hide after 5 s)
-- Starts automatically on boot
-- Back or Home leaves the clock
+- Tap the clock for brightness `−` / `+` controls (5–255, auto-hide after 5 s)
+- Starts automatically on boot (also over the lock screen)
+- Back or Home leaves the clock and returns to the lock screen / home screen
 
-Built without Gradle: just the Android SDK build-tools and a JDK.
+Built without Gradle: just the Android SDK build-tools and a JDK. The APK is
+about 17 KB and targets API 10, so it runs comfortably on the Explorer.
 
 ## Build
 
@@ -22,14 +24,36 @@ Built without Gradle: just the Android SDK build-tools and a JDK.
 Override the SDK/JDK locations with `ANDROID_HOME` and `JAVA_HOME` if needed
 (defaults: `~/Android/Sdk` and `~/tools/jdk-*`).
 
-## Install
+## Install & configure the phone
+
+```sh
+./setup-device.sh
+```
+
+This installs the APK, syncs the phone clock from the laptop and writes it to
+the hardware RTC (so the time survives reboots), sets brightness to 25 with
+manual mode, turns on airplane mode / Wi-Fi off, enables "stay awake while
+plugged in", and reboots the phone so the clock starts automatically.
+
+Manual install only:
 
 ```sh
 ~/Android/Sdk/platform-tools/adb install -r build/BedsideClock.apk
 ```
 
-## Device setup (recommended, done once)
+## Current phone state
 
-The phone is rooted, so settings can be adjusted directly over adb.
-See `setup-device.sh` (installs the APK and configures the phone as a
-dedicated bedside clock).
+- Bedside Clock is the active foreground activity, on top of the lock screen
+- Screen brightness override: 25/255 (adjust by tapping the clock, then `−`/`+`)
+- Airplane mode on, Wi-Fi off
+- Time zone: Asia/Karachi; clock synced from the laptop and saved to RTC
+- Battery: keep it plugged in. For long-term 24/7 use, a timer/smart plug that
+  charges a few hours a day is gentler on the 2011 battery than constant 100%.
+
+## Notes
+
+- If the battery is ever removed or fully drained, the RTC may reset; re-run
+  `setup-device.sh` (or just the `busybox date`/`hwclock -w` lines) to restore
+  the time.
+- `adb shell` on this phone runs as root and includes `busybox` and `sqlite3`,
+  which is what makes the scripted setup possible.
