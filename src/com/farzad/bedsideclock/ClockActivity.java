@@ -80,11 +80,15 @@ public class ClockActivity extends Activity {
 
         brightness = Settings.System.getInt(getContentResolver(),
                 Settings.System.SCREEN_BRIGHTNESS, 100);
+        brightness = Math.max(BRIGHTNESS_MIN, Math.min(255, brightness));
         applyBrightness();
     }
 
     private void changeBrightness(int delta) {
         brightness = Math.max(BRIGHTNESS_MIN, Math.min(255, brightness + delta));
+        Settings.System.putInt(getContentResolver(),
+                Settings.System.SCREEN_BRIGHTNESS_MODE,
+                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
         Settings.System.putInt(getContentResolver(),
                 Settings.System.SCREEN_BRIGHTNESS, brightness);
         applyBrightness();
