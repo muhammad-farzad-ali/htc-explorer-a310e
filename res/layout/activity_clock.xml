@@ -14,14 +14,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="24dp"
+        android:layout_marginBottom="4dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="#cc000000"
+        android:background="#ff000000"
         android:paddingLeft="8dp"
         android:paddingRight="8dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
         android:visibility="gone">
 
         <TextView
@@ -30,8 +30,8 @@
             android:layout_height="wrap_content"
             android:paddingLeft="14dp"
             android:paddingRight="14dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:text="−"
             android:textColor="#ffff6a00"
             android:textSize="22sp" />
@@ -52,10 +52,31 @@
             android:layout_height="wrap_content"
             android:paddingLeft="14dp"
             android:paddingRight="14dp"
-            android:paddingTop="10dp"
-            android:paddingBottom="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:text="+"
             android:textColor="#ffff6a00"
             android:textSize="22sp" />
+
+        <ImageView
+            android:id="@+id/btn_rotate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:src="@drawable/ic_rotate" />
+
+        <TextView
+            android:id="@+id/rotation_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="44dp"
+            android:gravity="center"
+            android:text="360°"
+            android:textColor="#99ff6a00"
+            android:textSize="12sp" />
     </LinearLayout>
 </FrameLayout>

@@ -8,7 +8,9 @@ A tiny fullscreen night clock for the HTC Explorer A310e (Android 2.3.5, API 10)
 - Shows over the lock screen (`FLAG_SHOW_WHEN_LOCKED`) — no need to disable
   the HTC lock screen; it stays active as a fallback when the clock is exited
 - Keeps the screen on (`FLAG_KEEP_SCREEN_ON`)
-- Tap the clock for brightness `−` / `+` controls (5–255, auto-hide after 5 s)
+- Tap the clock for brightness `−` / `+` and rotation controls (auto-hide after 5 s)
+- Rotate icon cycles the clock through 360° → 90° → 180° → 270°
+  (persisted across restarts)
 - Starts automatically on boot (also over the lock screen)
 - Back or Home leaves the clock and returns to the lock screen / home screen
 

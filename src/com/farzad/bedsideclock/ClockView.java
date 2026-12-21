@@ -26,6 +26,7 @@ public class ClockView extends View {
     private String timeText = "";
     private String dateText = "";
     private boolean is24Hour;
+    private int rotationSteps;
 
     public ClockView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -35,7 +36,7 @@ public class ClockView extends View {
 
         datePaint.setColor(COLOR);
         datePaint.setAlpha(190);
-        datePaint.setTypeface(Typeface.SANS_SERIF);
+        datePaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
         datePaint.setTextAlign(Paint.Align.CENTER);
 
         is24Hour = android.text.format.DateFormat.is24HourFormat(context);
@@ -59,18 +60,28 @@ public class ClockView extends View {
         invalidate();
     }
 
-    @Override
-    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        super.onSizeChanged(w, h, oldw, oldh);
+    /** Rotates the clock face in 90-degree steps (0..3) clockwise. */
+    public void setRotationSteps(int steps) {
+        rotationSteps = ((steps % 4) + 4) % 4;
+        invalidate();
+    }
 
-        // Largest time text that fits within 88% of the screen width.
+    private void updateTextSizes(int logicalWidth) {
+        // Largest time text that fits within 88% of the logical width.
         timePaint.setTextSize(100f);
         float measured = timePaint.measureText("00:00");
-        float targetWidth = w * 0.88f;
+        float targetWidth = logicalWidth * 0.88f;
         if (measured > 0) {
             timePaint.setTextSize(100f * targetWidth / measured);
         }
-        datePaint.setTextSize(w * 0.062f);
+        datePaint.setTextSize(logicalWidth * 0.075f);
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        boolean swap = (rotationSteps % 2) == 1;
+        updateTextSizes(swap ? h : w);
     }
 
     @Override
@@ -79,13 +90,43 @@ public class ClockView extends View {
         int w = getWidth();
         int h = getHeight();
 
+        boolean swap = (rotationSteps % 2) == 1;
+        int lw = swap ? h : w;
+        int lh = swap ? w : h;
+        updateTextSizes(lw);
+
+        canvas.save();
+        switch (rotationSteps) {
+            case 1:
+                canvas.translate(w, 0);
+                canvas.rotate(90);
+                break;
+            case 2:
+                canvas.translate(w, h);
+                canvas.rotate(180);
+                break;
+            case 3:
+                canvas.translate(0, h);
+                canvas.rotate(270);
+                break;
+            default:
+                break;
+        }
+
+        // In landscape leave room at the bottom for the controls bar.
+        boolean landscapeLayout = lw > lh;
+        float timeCenterRatio = landscapeLayout ? 0.35f : 0.42f;
+        float dateGapRatio = landscapeLayout ? 0.05f : 0.06f;
+
         Paint.FontMetrics tm = timePaint.getFontMetrics();
-        float timeCenterY = h * 0.42f;
+        float timeCenterY = lh * timeCenterRatio;
         float timeBaseline = timeCenterY - (tm.ascent + tm.descent) / 2f;
-        canvas.drawText(timeText, w / 2f, timeBaseline, timePaint);
+        canvas.drawText(timeText, lw / 2f, timeBaseline, timePaint);
 
         Paint.FontMetrics dm = datePaint.getFontMetrics();
-        float dateCenterY = timeBaseline + tm.descent + (h * 0.06f) - dm.ascent;
-        canvas.drawText(dateText, w / 2f, dateCenterY, datePaint);
+        float dateCenterY = timeBaseline + tm.descent + (lh * dateGapRatio) - dm.ascent;
+        canvas.drawText(dateText, lw / 2f, dateCenterY, datePaint);
+
+        canvas.restore();
     }
 }
