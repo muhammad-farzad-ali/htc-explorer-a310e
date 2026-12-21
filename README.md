@@ -44,6 +44,26 @@ Manual install only:
 ~/Android/Sdk/platform-tools/adb install -r build/BedsideClock.apk
 ```
 
+## Debloat
+
+```sh
+./debloat.sh            # disable 105 preloaded apps/services
+./debloat.sh --restore  # re-enable the same packages
+```
+
+Disabled: preloaded games/regional apps (NDTV Cricket, Saavn, Asphalt, UNO,
+eBuddy, Bollywood Hungama, ...), Google apps/sync/GSF, HTC social/Hub/OTA/
+telemetry/setup apps, HTC media apps and widgets, stock apps not needed on a
+clock (Browser, Camera, Gallery, Music, FM, Mail, Calendar, Contacts UI,
+Dialer, Messages, Calculator, TTS, VPN, STK, live wallpapers, ...).
+
+Kept: Bedside Clock, SystemUI, Settings + settings providers, HTC launcher and
+lock screen, core telephony/contacts/media/download providers, HTC IME,
+HTC World Clock (alarms), HTC clock widget, Connect-to-PC (USB/adb), Superuser.
+
+System APKs remain in `/system/app`; `pm disable` removes them from the launcher/
+app list and stops them from running, and `--restore` brings them back.
+
 ## Current phone state
 
 - Bedside Clock is the active foreground activity, on top of the lock screen
