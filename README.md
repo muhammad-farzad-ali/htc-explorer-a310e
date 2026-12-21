@@ -2,6 +2,7 @@
 
 A tiny fullscreen night clock for the HTC Explorer A310e (Android 2.3.5, API 10).
 
+- Landscape fullscreen layout
 - Big `HH:MM` (follows the system 12/24-hour setting) with date underneath
 - Warm orange on black, low brightness by default
 - Shows over the lock screen (`FLAG_SHOW_WHEN_LOCKED`) — no need to disable
