@@ -3,6 +3,7 @@ package com.farzad.bedsideclock;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
@@ -21,6 +22,8 @@ public class ClockView extends View {
 
     private final Paint timePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint datePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Rect timeBounds = new Rect();
+    private final Rect dateBounds = new Rect();
     private final Calendar calendar = Calendar.getInstance();
 
     private String timeText = "";
@@ -113,19 +116,24 @@ public class ClockView extends View {
                 break;
         }
 
-        // In landscape leave room at the bottom for the controls bar.
-        boolean landscapeLayout = lw > lh;
-        float timeCenterRatio = landscapeLayout ? 0.35f : 0.42f;
-        float dateGapRatio = landscapeLayout ? 0.05f : 0.06f;
+        // Center the time+date in the upper area, leaving the bottom strip
+        // free for the tap-to-show controls on any aspect ratio/density.
+        timePaint.getTextBounds(timeText, 0, timeText.length(), timeBounds);
+        datePaint.getTextBounds(dateText, 0, dateText.length(), dateBounds);
+        float timeHeight = timeBounds.height();
+        float dateHeight = dateBounds.height();
+        float gap = lh * 0.045f;
+        float groupHeight = timeHeight + gap + dateHeight;
+        float usableHeight = lh * 0.83f;
+        float top = Math.max(0f, (usableHeight - groupHeight) / 2f);
 
-        Paint.FontMetrics tm = timePaint.getFontMetrics();
-        float timeCenterY = lh * timeCenterRatio;
-        float timeBaseline = timeCenterY - (tm.ascent + tm.descent) / 2f;
+        float timeBaseline = top + timeHeight / 2f
+                - (timeBounds.top + timeBounds.bottom) / 2f;
         canvas.drawText(timeText, lw / 2f, timeBaseline, timePaint);
 
-        Paint.FontMetrics dm = datePaint.getFontMetrics();
-        float dateCenterY = timeBaseline + tm.descent + (lh * dateGapRatio) - dm.ascent;
-        canvas.drawText(dateText, lw / 2f, dateCenterY, datePaint);
+        float dateBaseline = top + timeHeight + gap + dateHeight / 2f
+                - (dateBounds.top + dateBounds.bottom) / 2f;
+        canvas.drawText(dateText, lw / 2f, dateBaseline, datePaint);
 
         canvas.restore();
     }

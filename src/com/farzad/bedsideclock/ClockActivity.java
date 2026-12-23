@@ -98,8 +98,7 @@ public class ClockActivity extends Activity {
             }
         });
 
-        Settings.System.putInt(getContentResolver(),
-                Settings.System.SCREEN_BRIGHTNESS_MODE,
+        putSystemSetting(Settings.System.SCREEN_BRIGHTNESS_MODE,
                 Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
         brightness = Settings.System.getInt(getContentResolver(),
                 Settings.System.SCREEN_BRIGHTNESS, 100);
@@ -120,14 +119,21 @@ public class ClockActivity extends Activity {
 
     private void changeBrightness(int delta) {
         brightness = Math.max(BRIGHTNESS_MIN, Math.min(255, brightness + delta));
-        Settings.System.putInt(getContentResolver(),
-                Settings.System.SCREEN_BRIGHTNESS_MODE,
+        putSystemSetting(Settings.System.SCREEN_BRIGHTNESS_MODE,
                 Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
-        Settings.System.putInt(getContentResolver(),
-                Settings.System.SCREEN_BRIGHTNESS, brightness);
+        putSystemSetting(Settings.System.SCREEN_BRIGHTNESS, brightness);
         applyBrightness();
         handler.removeCallbacks(hideControls);
         handler.postDelayed(hideControls, CONTROLS_TIMEOUT_MS);
+    }
+
+    /** Writing Settings.System needs WRITE_SETTINGS; on newer Android it may be denied. */
+    private void putSystemSetting(String name, int value) {
+        try {
+            Settings.System.putInt(getContentResolver(), name, value);
+        } catch (SecurityException ignored) {
+            // The window brightness override still works without the setting.
+        }
     }
 
     private void applyBrightness() {
